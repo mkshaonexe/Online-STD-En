@@ -1,0 +1,4 @@
+{
+  path: '/yoh',
+  element: <Yoh />,
+}, 
