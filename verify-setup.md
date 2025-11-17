@@ -4,14 +4,14 @@
 
 ### ✅ **Step 1: Environment Variables**
 - [x] `.env` file created successfully
-- [x] `VITE_SUPABASE_URL` configured: `https://erdrwylirmyhlukstcnq.supabase.co`
+- [x] `VITE_SUPABASE_URL` configured: `https://glepthnikmpqeqhzryqm.supabase.co`
 - [x] `VITE_SUPABASE_ANON_KEY` configured
 - [x] `.gitignore` updated to exclude `.env`
 
 ### ⏳ **Step 2: Database Schema** (REQUIRED - DO THIS NOW!)
-- [ ] Open Supabase Dashboard: https://erdrwylirmyhlukstcnq.supabase.co
+- [ ] Open Supabase Dashboard: https://glepthnikmpqeqhzryqm.supabase.co
 - [ ] Navigate to SQL Editor
-- [ ] Copy contents from `supabase-schema.sql`
+- [ ] Copy contents from `sql.txt` (or `supabase-schema.sql`)
 - [ ] Paste and run in SQL Editor
 - [ ] Verify success message appears
 
@@ -41,12 +41,12 @@ npm run dev
 
 ### 1. Set Up Database (Most Important!)
 Open this link in your browser:
-**https://erdrwylirmyhlukstcnq.supabase.co**
+**https://glepthnikmpqeqhzryqm.supabase.co**
 
 Then:
 1. Click **SQL Editor** in left sidebar
 2. Click **New Query**
-3. Open `supabase-schema.sql` from this project
+3. Open `sql.txt` from this project (or `supabase-schema.sql`)
 4. Copy ALL the SQL code
 5. Paste into SQL Editor
 6. Click **RUN** (or Ctrl+Enter)
@@ -113,9 +113,8 @@ npm run dev
 ## Your Credentials Summary
 
 ```
-Project URL: https://erdrwylirmyhlukstcnq.supabase.co
-Project Name: mkshaonexe's Project
-Database Password: vbhjgFGGJF675$^$%&
+Project URL: https://glepthnikmpqeqhzryqm.supabase.co
+Project Name: Your Supabase Project
 
 ✅ Anon Key: Configured in .env
 ✅ Service Role Key: Available (don't use in client code)

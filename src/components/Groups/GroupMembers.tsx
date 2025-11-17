@@ -81,25 +81,66 @@ const GroupMembers: React.FC<GroupMembersProps> = ({ groupId, userRole }) => {
     let subscription: any;
     async function fetchMembersAndTimes() {
       setLoading(true);
-      // Fetch members from group_members, join users for profile info, and get warned status
-      const { data, error } = await supabase
+      // First, fetch group_members to get user_ids and warned status
+      const { data: membersData, error: membersError } = await supabase
         .from('group_members')
-        .select('user_id, warned, users:users!group_members_user_id_fkey(id, full_name, avatar_url)')
+        .select('user_id, warned')
         .eq('group_id', groupId);
-      if (!error && data) {
-        const membersList = data.map((m: any) => ({
-          id: m.user_id,
-          name: m.users?.full_name || 'Unknown',
-          avatar: m.users?.avatar_url || '',
-          warned: m.warned || false,
-        }));
-        setMembers(membersList);
-        // Set warnedMembers state from DB
-        const warnedMap: { [userId: string]: boolean } = {};
-        membersList.forEach((m: any) => { warnedMap[m.id] = !!m.warned; });
-        setWarnedMembers(warnedMap);
-        await fetchStudyTimesForMembers(membersList);
+      
+      if (membersError) {
+        console.error('Error fetching group members:', membersError);
+        setLoading(false);
+        return;
       }
+
+      if (!membersData || membersData.length === 0) {
+        setMembers([]);
+        setLoading(false);
+        return;
+      }
+
+      // Extract user_ids
+      const userIds = membersData.map((m: any) => m.user_id);
+      
+      // Then fetch user profiles from public.users table
+      const { data: usersData, error: usersError } = await supabase
+        .from('users')
+        .select('id, full_name, avatar_url')
+        .in('id', userIds);
+
+      if (usersError) {
+        console.error('Error fetching users:', usersError);
+        setLoading(false);
+        return;
+      }
+
+      // Create a map of user data for quick lookup
+      const usersMap = new Map();
+      if (usersData) {
+        usersData.forEach((user: any) => {
+          usersMap.set(user.id, user);
+        });
+      }
+
+      // Combine group_members data with user profiles
+      const membersList = membersData.map((m: any) => {
+        const user = usersMap.get(m.user_id);
+        return {
+          id: m.user_id,
+          name: user?.full_name || 'Unknown',
+          avatar: user?.avatar_url || '',
+          warned: m.warned || false,
+        };
+      });
+
+      setMembers(membersList);
+      
+      // Set warnedMembers state from DB
+      const warnedMap: { [userId: string]: boolean } = {};
+      membersList.forEach((m: any) => { warnedMap[m.id] = !!m.warned; });
+      setWarnedMembers(warnedMap);
+      
+      await fetchStudyTimesForMembers(membersList);
       setLoading(false);
     }
     fetchMembersAndTimes();

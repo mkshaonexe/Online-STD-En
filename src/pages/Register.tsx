@@ -1,6 +1,6 @@
 import React from 'react';
 import { useForm, Controller } from 'react-hook-form';
-import { supabase } from '@/lib/supabaseClient';
+import { supabase, getAppUrl } from '@/lib/supabaseClient';
 import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -67,6 +67,7 @@ export default function Register() {
       email,
       password,
       options: {
+        emailRedirectTo: `${getAppUrl()}/`,
         data: {
           full_name: fullName,
           phone,

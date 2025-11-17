@@ -42,17 +42,36 @@ const GroupLeaderboard: React.FC<GroupLeaderboardProps> = ({ groupId }) => {
   useEffect(() => {
     async function fetchLeaderboard() {
       setLoading(true);
-      // 1. Get all group members
+      // 1. Get all group members (just user_ids first)
       const { data: membersData, error: membersError } = await supabase
         .from('group_members')
-        .select('user_id, users:users!group_members_user_id_fkey(id, full_name, avatar_url)')
+        .select('user_id')
         .eq('group_id', groupId);
-      if (membersError || !membersData) {
+      
+      if (membersError || !membersData || membersData.length === 0) {
         setLeaderboardData([]);
         setLoading(false);
         setIsInitialLoad(false);
         return;
       }
+
+      // Extract user_ids
+      const memberIds = membersData.map((m: any) => m.user_id);
+
+      // Fetch user profiles from public.users table
+      const { data: usersData, error: usersError } = await supabase
+        .from('users')
+        .select('id, full_name, avatar_url')
+        .in('id', memberIds);
+
+      // Create a map of user data for quick lookup
+      const usersMap = new Map();
+      if (usersData) {
+        usersData.forEach((user: any) => {
+          usersMap.set(user.id, user);
+        });
+      }
+
       // 2. For each member, get their study time for the period
       const now = new Date();
       let fromDate: Date | null = null;
@@ -64,7 +83,7 @@ const GroupLeaderboard: React.FC<GroupLeaderboardProps> = ({ groupId }) => {
       } else if (period === 'month') {
         fromDate = new Date(now.getFullYear(), now.getMonth(), 1);
       }
-      const memberIds = membersData.map((m: any) => m.user_id);
+      
       let sessionsQuery = supabase
         .from('pomodoro_sessions')
         .select('user_id, duration, created_at')
@@ -87,14 +106,17 @@ const GroupLeaderboard: React.FC<GroupLeaderboardProps> = ({ groupId }) => {
         userStats[s.user_id].sessions += 1;
       });
       // 4. Build leaderboard array
-      const leaderboard: LeaderboardUser[] = membersData.map((m: any) => ({
-        user_id: m.user_id,
-        name: m.users?.full_name || 'Unknown',
-        avatar: m.users?.avatar_url || '',
-        total_minutes: userStats[m.user_id]?.total_minutes || 0,
-        sessions: userStats[m.user_id]?.sessions || 0,
-        rank: 0,
-      })).sort((a, b) => b.total_minutes - a.total_minutes);
+      const leaderboard: LeaderboardUser[] = memberIds.map((userId: string) => {
+        const user = usersMap.get(userId);
+        return {
+          user_id: userId,
+          name: user?.full_name || 'Unknown',
+          avatar: user?.avatar_url || '',
+          total_minutes: userStats[userId]?.total_minutes || 0,
+          sessions: userStats[userId]?.sessions || 0,
+          rank: 0,
+        };
+      }).sort((a, b) => b.total_minutes - a.total_minutes);
       leaderboard.forEach((u, i) => (u.rank = i + 1));
       setLeaderboardData(leaderboard);
       // 5. Set current user rank

@@ -69,9 +69,9 @@ try {
   if (tablesError) {
     if (tablesError.message.includes('does not exist')) {
       console.log('⚠️  Tables not found - you need to run the SQL schema!');
-      console.log('   👉 Open: https://erdrwylirmyhlukstcnq.supabase.co');
+      console.log('   👉 Open: https://glepthnikmpqeqhzryqm.supabase.co');
       console.log('   👉 Go to SQL Editor');
-      console.log('   👉 Run the contents of: supabase-schema.sql');
+      console.log('   👉 Run the contents of: sql.txt or supabase-schema.sql');
     } else if (tablesError.message.includes('JWT')) {
       console.log('⚠️  Authentication error - but connection is working!');
       console.log('   This is expected if no user is logged in.');
